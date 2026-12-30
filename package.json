@@ -1,0 +1,41 @@
+{
+  "name": "tasksmith",
+  "version": "0.1.0",
+  "description": "Monorepo task runner with content-addressed local + remote caching, critical-path scheduling and cache-miss explanations",
+  "type": "module",
+  "license": "MIT",
+  "author": "Milind Patel",
+  "bin": {
+    "tsm": "dist/cli/index.js",
+    "tsm-cache-server": "dist/server/main.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "server": "node dist/server/main.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "picomatch": "^4.0.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.3",
+    "@types/pg": "^8.23.1",
+    "@types/picomatch": "^4.0.3",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
