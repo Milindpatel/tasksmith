@@ -1,0 +1,12 @@
+{
+  "name": "@demo/web",
+  "private": true,
+  "dependencies": {
+    "@demo/ui": "workspace:*"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs",
+    "test": "node ../../scripts/test.mjs",
+    "lint": "node ../../scripts/lint.mjs"
+  }
+}

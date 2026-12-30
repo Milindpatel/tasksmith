@@ -1,0 +1,9 @@
+{
+  "name": "@demo/core",
+  "private": true,
+  "scripts": {
+    "build": "node ../../scripts/build.mjs",
+    "test": "node ../../scripts/test.mjs",
+    "lint": "node ../../scripts/lint.mjs"
+  }
+}

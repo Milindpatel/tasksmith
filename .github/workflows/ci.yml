@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tasksmith
+          POSTGRES_PASSWORD: tasksmith
+          POSTGRES_DB: tasksmith
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tasksmith"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://tasksmith:tasksmith@localhost:5432/tasksmith
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Dogfood - run the demo monorepo twice, second run must be fully cached
+        env:
+          DEMO_BUILD_MS: '200'
+        run: |
+          node dist/cli/index.js run build test --root examples/demo-monorepo
+          node dist/cli/index.js run build test --root examples/demo-monorepo --json > summary.json
+          node -e "const s=require('./summary.json'); if (s.totals.executed !== 0) { console.error('expected full cache hit', s.totals); process.exit(1) }"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build cache-server image
+        run: docker build -t tasksmith-cache-server .
+      - name: Boot the compose stack and hit the health endpoint
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do curl -fsS localhost:4848/healthz && break; sleep 2; done
+          curl -fsS -H 'authorization: Bearer local-dev-token' localhost:4848/v1/stats
+      - if: always()
+        run: docker compose logs && docker compose down -v

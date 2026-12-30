@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tasksmith
+      POSTGRES_PASSWORD: tasksmith
+      POSTGRES_DB: tasksmith
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tasksmith']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  cache-server:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://tasksmith:tasksmith@postgres:5432/tasksmith
+      TSM_TOKENS: ${TSM_TOKENS:-acme:local-dev-token:rw,acme:local-ro-token:ro}
+      TSM_TEAM_QUOTA_BYTES: ${TSM_TEAM_QUOTA_BYTES:-10737418240}
+      TSM_REQUIRE_SIGNATURE: ${TSM_REQUIRE_SIGNATURE:-0}
+    ports:
+      - '4848:4848'
+    volumes:
+      - blobs:/data/blobs
+
+volumes:
+  pgdata:
+  blobs:

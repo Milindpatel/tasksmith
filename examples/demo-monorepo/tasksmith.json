@@ -1,0 +1,14 @@
+{
+  "workspaces": ["packages/*", "apps/*"],
+  "globalInputs": ["tsconfig.base.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json"],
+      "outputs": ["dist/**"],
+      "env": ["NODE_ENV"]
+    },
+    "test": { "dependsOn": ["build"], "inputs": ["src/**", "test/**"] },
+    "lint": { "inputs": ["src/**"] }
+  }
+}
